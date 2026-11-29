@@ -1,4 +1,4 @@
-import heroImage from "../assets/hero-image.png";
+import heroImage from "../assets/hero-image.jpg";
 import { BOOKING_URL } from "../constants/links.js";
 
 function Hero() {
@@ -23,7 +23,7 @@ function Hero() {
       </div>
       <div className="w-full min-h-0 overflow-hidden">
         <img
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover grayscale"
           src={heroImage}
           alt="Barber giving a clean haircut"
         />
