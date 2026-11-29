@@ -1,4 +1,5 @@
 import heroImage from "../assets/hero-image.png";
+import { BOOKING_URL } from "../constants/links.js";
 
 function Hero() {
   return (
@@ -11,7 +12,14 @@ function Hero() {
 
         <p>Check our services, see the prices, and reserve your spot online.</p>
 
-        <button className="bg-dark text-light px-4 py-2">Book now</button>
+        <a
+          href={BOOKING_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="bg-dark text-light px-4 py-2"
+        >
+          Book now
+        </a>
       </div>
       <div className="w-full overflow-hidden">
         <img

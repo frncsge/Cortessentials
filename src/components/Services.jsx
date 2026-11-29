@@ -14,7 +14,7 @@ function Services() {
           started.
         </p>
       </div>
-      <div className="px-page grid grid-cols-1 md:grid-cols-4 gap-page">
+      <div className="px-page grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-page">
         {services.map((service) => (
           <ServicesCard
             key={service.id}
@@ -22,6 +22,7 @@ function Services() {
             label={service.label}
             caption={service.caption}
             price={service.price}
+            href={service.href}
           />
         ))}
       </div>

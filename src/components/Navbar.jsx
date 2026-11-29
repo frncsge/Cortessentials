@@ -1,4 +1,5 @@
 import { navLinks } from "../constants/navLinks.js";
+import { GiHamburgerMenu } from "react-icons/gi";
 
 function Navbar() {
   return (
@@ -6,11 +7,15 @@ function Navbar() {
       <span className="font-bold text-subheading font-display">
         CORTEssentials
       </span>
-      <ul className="flex gap-4">
+      <ul className="hidden md:flex gap-4 items-center">
         {navLinks.map((link) => (
           <li key={link.id}>{link.label}</li>
         ))}
       </ul>
+
+      <button className="md:hidden" aria-label="Open menu">
+        <GiHamburgerMenu size={20} />
+      </button>
     </nav>
   );
 }
