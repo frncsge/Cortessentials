@@ -3,7 +3,7 @@ function ServicesCard({ img, label, caption, price, href }) {
     <div className="border flex flex-col">
       <div className="w-full aspect-[4/3] overflow-hidden">
         <img
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover grayscale"
           src={img}
           alt="Person cutting hair"
         />
@@ -17,7 +17,7 @@ function ServicesCard({ img, label, caption, price, href }) {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full px-4 py-2 text-dark bg-light border"
+            className="w-full px-4 py-2 text-dark bg-light border text-center hover:text-light hover:bg-dark"
           >
             Get started
           </a>

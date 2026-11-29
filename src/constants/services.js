@@ -1,7 +1,12 @@
 import { BOOKING_URL, MESSENGER_URL } from "./links.js";
+import haircutImg from "../assets/haircut-service.png";
+import fadeDesignImg from "../assets/fade-design-service.png";
+import eyebrowTrimImg from "../assets/eyebrow-trim-service.png";
+import homeServiceImg from "../assets/home-service.png";
 
 export const services = [
   {
+    img: haircutImg,
     id: "haircut",
     label: "Haircut",
     caption: "From fades to curtains, options are near endless.",
@@ -9,6 +14,7 @@ export const services = [
     href: BOOKING_URL,
   },
   {
+    img: fadeDesignImg,
     id: "fadeDesign",
     label: "Fade Design",
     caption: "Crisp designs carefully trimmed to your liking.",
@@ -16,6 +22,7 @@ export const services = [
     href: BOOKING_URL,
   },
   {
+    img: eyebrowTrimImg,
     id: "eyebrowTrim",
     label: "Eyebrow trim",
     caption: "Just as important as the haircut, making you look extra fresh.",
@@ -23,6 +30,7 @@ export const services = [
     href: BOOKING_URL,
   },
   {
+    img: homeServiceImg,
     id: "homeService",
     label: "Home service",
     caption:

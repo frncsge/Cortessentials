@@ -7,7 +7,7 @@ function Navbar() {
       <span className="font-bold text-subheading font-display">
         CORTEssentials
       </span>
-      <ul className="hidden md:flex gap-4 items-center">
+      <ul className="hidden md:flex gap-8 items-center">
         {navLinks.map((link) => (
           <li key={link.id}>{link.label}</li>
         ))}
