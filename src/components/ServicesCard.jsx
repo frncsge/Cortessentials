@@ -1,0 +1,23 @@
+function ServicesCard({ img, label, caption, price }) {
+  return (
+    <div className="border flex flex-col">
+      <div className="w-full aspect-[4/3] overflow-hidden">
+        <img
+          className="w-full h-full object-cover"
+          src={img}
+          alt="Person cutting hair"
+        />
+      </div>
+      <div className="px-4 py-2 pb-4 flex-1 flex flex-col">
+        <span className="font-medium">{label}</span>
+        <p className="text-muted mb-4">{caption}</p>
+        <div className="mt-auto flex flex-col items-start gap-4">
+          <h3 className="font-bold text-subheading">{price}</h3>
+          <button className="w-full px-4 py-2 text-dark bg-light border">Get started</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default ServicesCard;

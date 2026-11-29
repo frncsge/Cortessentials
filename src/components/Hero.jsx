@@ -3,7 +3,7 @@ import heroImage from "../assets/hero-image.png";
 function Hero() {
   return (
     <section className="h-[calc(100dvh-4rem)] grid grid-cols-1 md:grid-cols-2">
-      <div className="flex flex-col items-start justify-center gap-3 p-page">
+      <div className="flex flex-col items-start justify-center gap-3 px-page py-section">
         <h1 className="font-bold text-display leading-[1.1] font-display">
           Clean cuts. <br />
           Easy booking.

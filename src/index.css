@@ -10,6 +10,7 @@
 
   --color-dark: #000000;
   --color-light: #ffffff;
+  --color-muted: #6b7280;
 
   /* Left/right page gutter: 20px on mobile → 64px on desktop */
   --spacing-page: clamp(1.25rem, 4vw, 4rem);
