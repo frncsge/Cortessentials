@@ -2,7 +2,7 @@ import SectionHeading from "./SectionHeading.jsx";
 
 function Location() {
   return (
-    <section id="location">
+    <section id="location" className="scroll-mt-16">
       <SectionHeading
         title={"Shop Location"}
         caption={
@@ -13,13 +13,13 @@ function Location() {
       <div className="px-page">
         <div className="w-full h-96 border overflow-hidden">
           <iframe
-            src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d601.7949792510008!2d124.16420629708645!3d9.806410932857494!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1sen!2sph!4v1795938929444!5m2!1sen!2sph"
+            src="https://maps.google.com/maps?q=9.806679,124.163652&t=h&z=19&output=embed"
             className="w-full h-full border-0"
-            allowfullscreen
+            allowFullScreen
             loading="lazy"
-            referrerpolicy="strict-origin-when-cross-origin"
-            title="CORTEssential Shop Location"
-          ></iframe>
+            referrerPolicy="strict-origin-when-cross-origin"
+            title="CORTEssentials Shop Location"
+          />
         </div>
       </div>
     </section>
