@@ -1,0 +1,27 @@
+import heroImage from "../assets/hero-image.png";
+
+function Hero() {
+  return (
+    <section className="h-[calc(100dvh-4rem)] grid grid-cols-1 md:grid-cols-2">
+      <div className="flex flex-col items-start justify-center gap-3 p-page">
+        <h1 className="font-bold text-display leading-[1.1] font-display">
+          Clean cuts. <br />
+          Easy booking.
+        </h1>
+
+        <p>Check our services, see the prices, and reserve your spot online.</p>
+
+        <button className="bg-dark text-light px-4 py-2">Book now</button>
+      </div>
+      <div className="w-full overflow-hidden">
+        <img
+          className="w-full h-full object-cover"
+          src={heroImage}
+          alt="Barber giving a clean haircut"
+        />
+      </div>
+    </section>
+  );
+}
+
+export default Hero;
