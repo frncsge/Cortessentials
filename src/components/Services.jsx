@@ -21,6 +21,7 @@ function Services() {
             caption={service.caption}
             price={service.price}
             href={service.href}
+            btnLabel={service.btnLabel}
           />
         ))}
       </div>

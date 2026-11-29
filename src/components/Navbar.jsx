@@ -9,7 +9,7 @@ function Navbar() {
       </span>
       <ul className="hidden md:flex gap-8 items-center">
         {navLinks.map((link) => (
-          <li key={link.id}>
+          <li className="hover:underline" key={link.id}>
             <a href={link.href}>{link.label}</a>
           </li>
         ))}

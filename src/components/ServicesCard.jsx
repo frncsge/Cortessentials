@@ -1,4 +1,4 @@
-function ServicesCard({ img, label, caption, price, href }) {
+function ServicesCard({ img, label, caption, price, href, btnLabel }) {
   return (
     <div className="border flex flex-col">
       <div className="w-full aspect-[4/3] overflow-hidden">
@@ -19,7 +19,7 @@ function ServicesCard({ img, label, caption, price, href }) {
             rel="noopener noreferrer"
             className="w-full px-4 py-2 text-dark bg-light border text-center hover:text-light hover:bg-dark"
           >
-            Get started
+            {btnLabel}
           </a>
         </div>
       </div>

@@ -12,6 +12,7 @@ export const services = [
     caption: "From fades to curtains, options are near endless.",
     price: "Php 100.00",
     href: BOOKING_URL,
+    btnLabel: "Get started"
   },
   {
     img: fadeDesignImg,
@@ -20,6 +21,7 @@ export const services = [
     caption: "Crisp designs carefully trimmed to your liking.",
     price: "Free",
     href: BOOKING_URL,
+    btnLabel: "Get started"
   },
   {
     img: eyebrowTrimImg,
@@ -28,6 +30,7 @@ export const services = [
     caption: "Just as important as the haircut, making you look extra fresh.",
     price: "Free",
     href: BOOKING_URL,
+    btnLabel: "Get started"
   },
   {
     img: homeServiceImg,
@@ -37,5 +40,6 @@ export const services = [
       "Full haircut and grooming service brought right to your doorstep.",
     price: "Php 200.00",
     href: MESSENGER_URL,
+    btnLabel: "Send a message"
   },
 ];
