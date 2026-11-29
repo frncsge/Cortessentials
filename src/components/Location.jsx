@@ -2,7 +2,7 @@ import SectionHeading from "./SectionHeading.jsx";
 
 function Location() {
   return (
-    <section>
+    <section id="location">
       <SectionHeading
         title={"Shop Location"}
         caption={

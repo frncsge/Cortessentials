@@ -5,7 +5,7 @@ import SectionHeading from "./SectionHeading.jsx";
 
 function Services() {
   return (
-    <section>
+    <section id="services">
       <SectionHeading
         title={"Services Offered"}
         caption={
