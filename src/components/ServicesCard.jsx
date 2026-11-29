@@ -5,6 +5,7 @@ function ServicesCard({ img, label, caption, price, href, btnLabel }) {
         <img
           className="w-full h-full object-cover grayscale hover:grayscale-0 transition duration-300"
           src={img}
+          loading="lazy"
           alt="Person cutting hair"
         />
       </div>
