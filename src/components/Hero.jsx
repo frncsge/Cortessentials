@@ -3,7 +3,7 @@ import { BOOKING_URL } from "../constants/links.js";
 
 function Hero() {
   return (
-    <section className="h-[calc(100dvh-4rem)] grid grid-cols-1 md:grid-cols-2 grid-rows-[auto_1fr] md:grid-rows-1">
+    <section className="h-[calc(100svh-4rem)] grid grid-cols-1 md:grid-cols-2 grid-rows-[auto_1fr] md:grid-rows-1">
       <div className="flex flex-col items-start justify-center gap-3 px-page py-section">
         <h1 className="font-bold text-display leading-[1.1] font-display">
           Clean cuts. <br />
