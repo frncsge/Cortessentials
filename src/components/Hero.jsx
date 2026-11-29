@@ -23,7 +23,7 @@ function Hero() {
       </div>
       <div className="w-full min-h-0 overflow-hidden">
         <img
-          className="w-full h-full object-cover grayscale"
+          className="w-full h-full object-cover grayscale hover:grayscale-0 transition duration-300"
           src={heroImage}
           alt="Barber giving a clean haircut"
         />
