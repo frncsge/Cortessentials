@@ -35,7 +35,7 @@ function Navbar() {
       )}
 
       <aside
-        className={`fixed inset-y-0 right-0 h-dvh w-64 bg-light border-l p-6 flex flex-col gap-8 md:hidden transition-transform duration-300 ${openMenu ? "translate-x-0" : "translate-x-full"}`}
+        className={`fixed inset-y-0 right-0 w-64 bg-light border-l p-6 flex flex-col gap-8 md:hidden transition-transform duration-300 ${openMenu ? "translate-x-0" : "translate-x-full"}`}
       >
         <button
           className="self-end"
