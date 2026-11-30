@@ -1,10 +1,18 @@
 import { navLinks } from "../constants/navLinks.js";
 import { GiHamburgerMenu } from "react-icons/gi";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { IoClose } from "react-icons/io5";
 
 function Navbar() {
   const [openMenu, setOpenMenu] = useState(false);
+
+  useEffect(() => {
+    document.body.style.overflow = openMenu ? "hidden" : "";
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [openMenu]);
 
   return (
     <nav className="bg-white sticky top-0 z-50 h-16 flex justify-between items-center border-b px-page">
