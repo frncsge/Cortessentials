@@ -4,6 +4,7 @@ import Services from "../components/Services.jsx";
 import Location from "../components/Location.jsx";
 import Recents from "../components/Recents.jsx";
 import Cta from "../components/Cta.jsx";
+import Footer from "../components/Footer.jsx";
 
 function Index() {
   return (
@@ -14,6 +15,7 @@ function Index() {
       <Recents />
       <Location />
       <Cta />
+      <Footer />
     </>
   );
 }
