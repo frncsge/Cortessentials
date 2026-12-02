@@ -1,4 +1,4 @@
-import Index from "./pages/Index.jsx";
+import Index from "./pages/Index";
 
 function App() {
   return (

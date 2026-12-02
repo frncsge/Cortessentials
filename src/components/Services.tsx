@@ -1,6 +1,6 @@
-import ServicesCard from "./ServicesCard.jsx";
+import ServicesCard from "./ServicesCard";
 import { services } from "../constants/services";
-import SectionHeading from "./SectionHeading.jsx";
+import SectionHeading from "./SectionHeading";
 
 function Services() {
   return (

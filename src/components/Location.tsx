@@ -1,4 +1,4 @@
-import SectionHeading from "./SectionHeading.jsx";
+import SectionHeading from "./SectionHeading";
 
 function Location() {
   return (

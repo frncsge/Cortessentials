@@ -1,4 +1,4 @@
-import SectionHeading from "./SectionHeading.jsx";
+import SectionHeading from "./SectionHeading";
 import { recentCuts } from "../constants/recents";
 
 function Recents() {

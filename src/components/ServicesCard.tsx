@@ -1,4 +1,13 @@
-function ServicesCard({ img, label, caption, price, href, btnLabel }) {
+type Prop = {
+  img: string;
+  label: string;
+  caption: string;
+  price: string;
+  href: string;
+  btnLabel: string;
+};
+
+function ServicesCard({ img, label, caption, price, href, btnLabel }: Prop) {
   return (
     <div className="border flex flex-col">
       <div className="w-full aspect-[4/3] overflow-hidden">

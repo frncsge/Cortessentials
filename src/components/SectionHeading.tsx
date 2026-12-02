@@ -1,6 +1,11 @@
 import { easeOut, motion } from "motion/react";
 
-function SectionHeading({ title, caption }) {
+type Prop = {
+  title: string;
+  caption: string;
+};
+
+function SectionHeading({ title, caption }: Prop) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 24 }}
