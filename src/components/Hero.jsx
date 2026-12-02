@@ -1,5 +1,5 @@
 import heroImage from "../assets/hero-image.jpg";
-import { BOOKING_URL } from "../constants/links.js";
+import { BOOKING_URL } from "../constants/links";
 import { easeOut, motion } from "motion/react";
 
 function Hero() {

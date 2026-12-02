@@ -1,5 +1,5 @@
 import ctaImg from "../assets/cta-img.jpg";
-import { BOOKING_URL } from "../constants/links.js";
+import { BOOKING_URL } from "../constants/links";
 
 function Cta() {
   return (

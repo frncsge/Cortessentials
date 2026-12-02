@@ -5,7 +5,13 @@ import client4 from "../assets/recent-cuts/client4.jpg";
 import client5 from "../assets/recent-cuts/client5.jpg";
 import client6 from "../assets/recent-cuts/client6.jpg";
 
-export const recentCuts = [
+type RecentCut = {
+  id: number;
+  img: string;
+  alt: string;
+};
+
+export const recentCuts: RecentCut[] = [
   { id: 2, img: client2, alt: "Recent haircut 2" },
   { id: 3, img: client3, alt: "Recent haircut 3" },
   { id: 1, img: client1, alt: "Recent haircut 1" },

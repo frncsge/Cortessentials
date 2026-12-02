@@ -1,6 +1,5 @@
 import ServicesCard from "./ServicesCard.jsx";
-import haircutImg from "../assets/haircut-service.png";
-import { services } from "../constants/services.js";
+import { services } from "../constants/services";
 import SectionHeading from "./SectionHeading.jsx";
 
 function Services() {

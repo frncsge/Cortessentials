@@ -1,10 +1,20 @@
-import { BOOKING_URL, MESSENGER_URL } from "./links.js";
+import { BOOKING_URL, MESSENGER_URL } from "./links";
 import haircutImg from "../assets/haircut-service.png";
 import fadeDesignImg from "../assets/fade-design-service.png";
 import eyebrowTrimImg from "../assets/eyebrow-trim-service.png";
 import homeServiceImg from "../assets/home-service.png";
 
-export const services = [
+type Service = {
+  id: string;
+  img: string;
+  label: string;
+  caption: string;
+  price: string;
+  href: string;
+  btnLabel: string;
+};
+
+export const services: Service[] = [
   {
     img: haircutImg,
     id: "haircut",
@@ -12,7 +22,7 @@ export const services = [
     caption: "From fades to curtains, options are near endless.",
     price: "Php 100.00",
     href: BOOKING_URL,
-    btnLabel: "Get started"
+    btnLabel: "Get started",
   },
   {
     img: fadeDesignImg,
@@ -21,7 +31,7 @@ export const services = [
     caption: "Crisp designs carefully trimmed to your liking.",
     price: "Free",
     href: BOOKING_URL,
-    btnLabel: "Get started"
+    btnLabel: "Get started",
   },
   {
     img: eyebrowTrimImg,
@@ -30,7 +40,7 @@ export const services = [
     caption: "Just as important as the haircut, making you look extra fresh.",
     price: "Free",
     href: BOOKING_URL,
-    btnLabel: "Get started"
+    btnLabel: "Get started",
   },
   {
     img: homeServiceImg,
@@ -40,6 +50,6 @@ export const services = [
       "Full haircut and grooming service brought right to your doorstep.",
     price: "Php 200.00",
     href: MESSENGER_URL,
-    btnLabel: "Send a message"
+    btnLabel: "Send a message",
   },
 ];

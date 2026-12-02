@@ -1,4 +1,4 @@
-import { navLinks } from "../constants/navLinks.js";
+import { navLinks } from "../constants/navLinks";
 import { GiHamburgerMenu } from "react-icons/gi";
 import { useState, useEffect } from "react";
 import { IoClose } from "react-icons/io5";

@@ -1,4 +1,4 @@
-import { navLinks } from "../constants/navLinks.js";
+import { navLinks } from "../constants/navLinks";
 
 function Footer() {
   return (
