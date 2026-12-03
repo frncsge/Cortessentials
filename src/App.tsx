@@ -1,6 +1,7 @@
+import { BrowserRouter, Routes, Route } from "react-router";
 import Index from "./pages/Index";
 import AdminLogin from "./pages/AdminLogin";
-import { BrowserRouter, Routes, Route } from "react-router";
+import AdminDashboard from "./pages/AdminDashboard";
 
 function App() {
   return (
@@ -8,6 +9,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin" element={<AdminDashboard />} />
       </Routes>
     </BrowserRouter>
   );
