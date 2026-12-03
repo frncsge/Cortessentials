@@ -35,7 +35,7 @@ export default function AdminLogin() {
 
   return (
     <>
-      <Navbar />
+      <Navbar isAdmin={true}/>
 
       <div className="h-[calc(100svh-4rem)] flex justify-center items-center">
         <form

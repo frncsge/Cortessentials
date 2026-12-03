@@ -9,7 +9,7 @@ import Footer from "../components/Footer";
 function Index() {
   return (
     <>
-      <Navbar />
+      <Navbar isAdmin={false} />
       <Hero />
       <Services />
       <Recents />
