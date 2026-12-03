@@ -21,7 +21,7 @@ function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: easeOut }}
         >
-          Check our services, see the prices, and reserve your spot online.
+          Check my offered services, see the prices, and reserve your spot online.
         </motion.p>
 
         <motion.a
