@@ -47,7 +47,7 @@ export const services: Service[] = [
     id: "mustache",
     label: "Mustache (Shave or Shape)",
     caption:
-      "Full haircut and grooming service brought right to your doorstep.",
+      "Get a clean shave or have your mustache shaped neatly.",
     price: "₱19.00",
     href: MESSENGER_URL,
     btnLabel: "Get started",
