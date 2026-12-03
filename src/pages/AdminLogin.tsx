@@ -37,7 +37,7 @@ export default function AdminLogin() {
               Forgot password?
             </p>
           </div>
-          <button className="py-2 px-4 bg-dark text-light">Login</button>
+          <button className="py-3 px-4 bg-dark text-light">Login</button>
         </form>
       </div>
     </>
