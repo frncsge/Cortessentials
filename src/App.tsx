@@ -1,8 +1,9 @@
 import { BrowserRouter, Routes, Route } from "react-router";
 import Index from "./pages/Index";
 import AdminLogin from "./pages/AdminLogin";
-import AdminDashboard from "./pages/AdminDashboard";
+import AdminBookings from "./pages/admin/AdminBookings";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminLayout from "./components/AdminLayout";
 
 function App() {
   return (
@@ -14,10 +15,12 @@ function App() {
           path="/admin"
           element={
             <ProtectedRoute>
-              <AdminDashboard />
+              <AdminLayout />
             </ProtectedRoute>
           }
-        />
+        >
+          <Route index element={<AdminBookings />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import Navbar from "../components/Navbar";
 import { BiHide, BiShow } from "react-icons/bi";
 import { supabase } from "../lib/supabase";
 
@@ -34,60 +33,64 @@ export default function AdminLogin() {
   };
 
   return (
-    <>
-      <Navbar isAdmin={true}/>
-
-      <div className="h-[calc(100svh-4rem)] flex justify-center items-center">
-        <form
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-6 w-[330px] max-w-[80%]"
-        >
-          <h1 className="text-subheading font-display self-center">
-            Admin Login
+    <div className="min-h-svh bg-neutral-50 bg-[radial-gradient(#d4d4d8_1px,transparent_1px)] [background-size:20px_20px] flex justify-center items-center">
+      <form
+        onSubmit={handleSubmit}
+        className="card p-7 flex flex-col gap-5 w-full max-w-sm mx-4"
+      >
+        <div className="flex flex-col gap-1.5 mb-4">
+          <span className="text-xs uppercase tracking-widest text-muted">
+            Barber Portal
+          </span>
+          <h1 className="text-subheading font-display leading-tight">
+            CORTEssentials
           </h1>
-          <div className="flex flex-col">
-            <label htmlFor="email">Email</label>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="email" className="text-sm">
+            Email
+          </label>
+          <input
+            className="input-field"
+            id="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="password" className="text-sm">
+            Password
+          </label>
+          <div className="relative">
             <input
-              className="border p-2"
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              className="input-field pr-10!"
+              id="password"
+              type={hidePassword ? "password" : "text"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
             />
+            <button
+              type="button"
+              className="absolute inset-y-0 right-0 px-3 flex items-center cursor-pointer"
+              onClick={() => setHidePassword(!hidePassword)}
+            >
+              {hidePassword ? <BiHide size={20} /> : <BiShow size={20} />}
+            </button>
           </div>
-          <div className="flex flex-col">
-            <label htmlFor="password">Password</label>
-            <div className="relative">
-              <input
-                className="w-full border p-2"
-                id="password"
-                type={hidePassword ? "password" : "text"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <button
-                type="button"
-                className="absolute inset-y-0 right-0 px-3 flex items-center cursor-pointer"
-                onClick={() => setHidePassword(!hidePassword)}
-              >
-                {hidePassword ? <BiHide size={20} /> : <BiShow size={20} />}
-              </button>
-            </div>
-            <p className="self-end py-2 text-muted cursor-pointer hover:underline">
-              Forgot password?
-            </p>
-          </div>
-          <button
-            className="py-3 px-4 bg-dark text-light cursor-pointer hover:opacity-85 disabled:opacity-50 transition"
-            disabled={loading}
-          >
-            {loading ? "Loading..." : "Login"}
-          </button>
-          {error && (
-            <p className="text-red-600 text-sm text-center italic">{error}</p>
-          )}
-        </form>
-      </div>
-    </>
+          <p className="self-end py-2 text-muted cursor-pointer hover:underline text-sm">
+            Forgot password?
+          </p>
+        </div>
+        <button className="btn-primary" disabled={loading}>
+          {loading ? "Loading..." : "Login"}
+        </button>
+        {error && (
+          <p className="text-red-600 text-sm text-center italic">{error}</p>
+        )}
+      </form>
+    </div>
   );
 }
