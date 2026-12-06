@@ -12,7 +12,7 @@ function Recents() {
         {recentCuts.map((cut) => (
           <div
             key={cut.id}
-            className="shrink-0 snap-start w-[75vw] sm:w-72 md:w-80 aspect-[4/5] border overflow-hidden"
+            className="shrink-0 snap-start w-[75vw] sm:w-72 md:w-80 aspect-[4/5] border card"
           >
             <img
               src={cut.img}

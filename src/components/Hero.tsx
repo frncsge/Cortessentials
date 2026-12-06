@@ -31,7 +31,7 @@ function Hero() {
           href={BOOKING_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-dark text-light px-4 py-2"
+          className="btn-primary"
         >
           Book now
         </motion.a>

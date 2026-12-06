@@ -9,7 +9,7 @@ type Prop = {
 
 function ServicesCard({ img, label, caption, price, href, btnLabel }: Prop) {
   return (
-    <div className="border flex flex-col">
+    <div className="border flex flex-col card">
       <div className="w-full aspect-[4/3] overflow-hidden">
         <img
           className="w-full h-full object-cover grayscale hover:grayscale-0 transition duration-300"
@@ -27,7 +27,7 @@ function ServicesCard({ img, label, caption, price, href, btnLabel }: Prop) {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full px-4 py-2 text-dark bg-light border text-center hover:text-light hover:bg-dark"
+            className="w-full btn-outline"
           >
             {btnLabel}
           </a>
