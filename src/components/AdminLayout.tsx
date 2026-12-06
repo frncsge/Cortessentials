@@ -39,7 +39,7 @@ export default function AdminLayout() {
           isAnimating ? "transition-transform duration-300" : ""
         } ${openMenu ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}
       >
-        <span className="font-display text-[1.25rem] font-bold mb-8 cursor-default">
+        <span className="font-display text-subheading font-bold mb-8 cursor-default">
           CORTEssentials
         </span>
 
