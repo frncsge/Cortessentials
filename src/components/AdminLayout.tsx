@@ -28,6 +28,7 @@ export default function AdminLayout() {
   };
 
   const handleLogout = async () => {
+    if (!confirm("Are you sure you want to log out?")) return;
     await supabase.auth.signOut();
   };
 
