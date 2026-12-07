@@ -18,3 +18,13 @@ export function getMonthRange(currentMonth: Date): {
 
   return { firstDay, lastDay };
 }
+
+export function formatDisplayDate(dateStr: string) {
+  const [year, month, day] = dateStr.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
