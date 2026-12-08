@@ -116,7 +116,7 @@ export default function AdminBookings() {
           </div>
 
           {loading ? (
-            <p>Loading bookings...</p>
+            <p className="text-sm text-muted">Loading bookings...</p>
           ) : selectedDateBookings.length === 0 ? (
             <div className="card p-8 text-center text-muted">
               No bookings for this day.
