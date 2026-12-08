@@ -171,7 +171,9 @@ export default function BlockedTimesCard({
         <p className="text-sm text-muted">Loading...</p>
       ) : blockedTimes.length === 0 ? (
         !isAdding && (
-          <p className="text-sm text-muted">No blocked times for this day.</p>
+          <p className="pt-2 italic text-sm text-muted">
+            No blocked times for this day.
+          </p>
         )
       ) : (
         <div className="divide-y divide-black/5">
