@@ -1,20 +1,14 @@
 import { useEffect, useState } from "react";
-import {
-  toDateString,
-  getMonthRange,
-  formatDisplayDate,
-} from "../../utils/date";
+import { getMonthRange, formatDisplayDate } from "../../utils/date";
 import type { Booking, BookingStatus } from "../../types/bookingType";
 import { supabase } from "../../lib/supabase";
 import Calendar from "../../components/Calendar";
 import BookingCard from "../../components/BookingCard";
+import { useCalendar } from "../../hooks/useCalendar";
 
 export default function AdminBookings() {
-  const today = new Date();
-  const [currentMonth, setCurrentMonth] = useState(
-    new Date(today.getFullYear(), today.getMonth(), 1),
-  );
-  const [selectedDate, setSelectedDate] = useState(toDateString(today));
+  const { currentMonth, selectedDate, handleMonthChange, setSelectedDate } =
+    useCalendar();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -48,18 +42,6 @@ export default function AdminBookings() {
   const datesWithBookings = new Set(
     bookings.filter((b) => b.status !== "cancelled").map((b) => b.booking_date),
   );
-
-  const handleMonthChange = (newMonth: Date) => {
-    setCurrentMonth(newMonth);
-
-    const isCurrentRealMonth =
-      newMonth.getFullYear() === today.getFullYear() &&
-      newMonth.getMonth() === today.getMonth();
-
-    setSelectedDate(
-      isCurrentRealMonth ? toDateString(today) : toDateString(newMonth),
-    );
-  };
 
   const handleUpdateStatus = async (id: string, status: BookingStatus) => {
     if (
