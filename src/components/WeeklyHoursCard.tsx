@@ -71,7 +71,7 @@ export default function WeeklyHoursCard({
   };
 
   return (
-    <div className="card p-6 space-y-4 flex flex-col max-w-2xl">
+    <div className="card p-6 space-y-4 flex flex-col">
       <div>
         <h2 className="font-display text-subheading">Weekly Hours</h2>
         <p className="text-sm text-muted">

@@ -7,6 +7,7 @@ type CalendarProps = {
   onMonthChange: (date: Date) => void;
   onSelectDate: (date: string) => void;
   highlightedDates: Set<string>;
+  mutedDates?: Set<string>;
 };
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -17,6 +18,7 @@ export default function Calendar({
   onMonthChange,
   onSelectDate,
   highlightedDates,
+  mutedDates,
 }: CalendarProps) {
   const year = currentMonth.getFullYear();
   const month = currentMonth.getMonth();
@@ -73,6 +75,7 @@ export default function Calendar({
             const isSelected = dateStr === selectedDate;
             const isToday = dateStr === todayStr;
             const isHighlighted = highlightedDates.has(dateStr) ?? false;
+            const isMuted = mutedDates?.has(dateStr) ?? false;
 
             return (
               <button
@@ -85,8 +88,10 @@ export default function Calendar({
                       isSelected
                         ? "bg-dark text-light font-medium"
                         : isToday
-                          ? "border border-dark font-medium"
-                          : "hover:bg-neutral-100"
+                          ? `border border-dark font-medium ${isMuted ? "text-neutral-400" : ""}`
+                          : isMuted
+                            ? "text-neutral-400 hover:bg-neutral-100"
+                            : "hover:bg-neutral-100"
                     }`}
               >
                 <span>{day}</span>
