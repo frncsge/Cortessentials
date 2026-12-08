@@ -51,12 +51,13 @@ export default function AdminLayout() {
               to={link.to}
               end={link.end}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 transition ${
+                `flex items-center gap-3 px-3 py-2.5 ${
                   isActive
                     ? "bg-dark text-light font-medium rounded-lg"
                     : "text-muted hover:text-dark"
                 }`
               }
+              onClick={() => openMenu && toggleMenu(false)}
             >
               <link.icon size={18} />
               {link.label}
