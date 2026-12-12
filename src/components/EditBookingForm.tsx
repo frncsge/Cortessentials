@@ -261,8 +261,8 @@ export default function EditBookingForm({
       </div>
 
       {/* Date & Time */}
-      <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="space-y-1 min-w-0">
           <label htmlFor="edit-booking-date" className="block text-sm font-medium">
             Date
           </label>
@@ -271,11 +271,11 @@ export default function EditBookingForm({
             type="date"
             value={bookingDate}
             onChange={(e) => setBookingDate(e.target.value)}
-            className="input-field text-base sm:text-sm"
+            className="input-field block min-w-0 max-w-full appearance-none text-base sm:text-sm"
           />
         </div>
 
-        <div className="space-y-1">
+        <div className="space-y-1 min-w-0">
           <label htmlFor="edit-booking-time" className="block text-sm font-medium">
             Start Time
           </label>
@@ -284,7 +284,7 @@ export default function EditBookingForm({
             type="time"
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
-            className="input-field text-base sm:text-sm"
+            className="input-field block min-w-0 max-w-full appearance-none text-base sm:text-sm"
           />
         </div>
       </div>
