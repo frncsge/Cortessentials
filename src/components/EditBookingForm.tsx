@@ -5,6 +5,7 @@ import type { BookedService, Booking } from "../types/bookingType";
 import type { Service } from "../types/serviceType";
 import {
   addMinutesToTime,
+  formatDuration,
   formatTime,
   timeToMinutes,
 } from "../utils/time";
@@ -290,8 +291,8 @@ export default function EditBookingForm({
 
       {startTime && endTime && (
         <p className="text-xs text-muted -mt-2">
-          Slot: {formatTime(startTime)} – {formatTime(endTime)} ({totalDuration}{" "}
-          min)
+          Slot: {formatTime(startTime)} – {formatTime(endTime)} (
+          {formatDuration(totalDuration)})
         </p>
       )}
 
@@ -315,7 +316,7 @@ export default function EditBookingForm({
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium">Services</span>
           <span className="text-xs text-muted tabular-nums">
-            {totalDuration} min · ₱{totalPrice}
+            {formatDuration(totalDuration)} · ₱{totalPrice}
           </span>
         </div>
 
@@ -347,7 +348,7 @@ export default function EditBookingForm({
                   <span className="truncate font-medium">{item.name}</span>
                 </span>
                 <span className="text-xs text-muted shrink-0 tabular-nums">
-                  {item.duration}m · ₱{item.price}
+                  {formatDuration(item.duration)} · ₱{item.price}
                 </span>
               </button>
             );

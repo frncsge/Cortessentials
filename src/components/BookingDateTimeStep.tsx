@@ -1,7 +1,7 @@
 import { LuArrowLeft } from "react-icons/lu";
 import Calendar from "./Calendar";
 import { formatDisplayDate } from "../utils/date";
-import { formatTime } from "../utils/time";
+import { formatDuration, formatTime } from "../utils/time";
 
 type BookingDateTimeStepProps = {
   currentMonth: Date;
@@ -51,7 +51,8 @@ export default function BookingDateTimeStep({
           <h1 className="font-display text-heading">Pick a date & time</h1>
         </div>
         <p className="text-muted text-sm">
-          Showing available slots for your {totalDuration}-min session.
+          Showing available slots for your {formatDuration(totalDuration)}{" "}
+          session.
         </p>
       </div>
 
@@ -93,8 +94,8 @@ export default function BookingDateTimeStep({
             </p>
           ) : availableSlots.length === 0 ? (
             <p className="text-sm text-muted py-4">
-              No available slots left on this day for a {totalDuration}-min
-              session. Try another date.
+              No available slots left on this day for a{" "}
+              {formatDuration(totalDuration)} session. Try another date.
             </p>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">

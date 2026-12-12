@@ -1,4 +1,4 @@
-import { formatTime } from "../utils/time";
+import { formatDuration, formatTime } from "../utils/time";
 import type { Booking, BookingStatus } from "../types/bookingType";
 import StatusBadge from "./StatusBadge";
 
@@ -21,7 +21,7 @@ export default function BookingCard({
           {formatTime(booking.start_time)} – {formatTime(booking.end_time)}
           <span className="text-muted font-normal">
             {" "}
-            · {booking.total_duration_minutes} min
+            · {formatDuration(booking.total_duration_minutes)}
           </span>
         </p>
         

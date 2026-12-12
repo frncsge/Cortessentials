@@ -1,6 +1,7 @@
 import { LuClock3, LuTrash2 } from "react-icons/lu";
 import StatusBadge from "./StatusBadge";
 import type { Service } from "../types/serviceType";
+import { formatDuration } from "../utils/time";
 
 type AdminServiceCardProps = {
   service: Service;
@@ -23,7 +24,7 @@ export default function AdminServiceCard({
           <StatusBadge status={service.is_active ? "active" : "hidden"} />
         </div>
         <span className="flex items-center gap-1 text-muted text-sm">
-          <LuClock3 size={15} /> {service.duration_minutes} min
+          <LuClock3 size={15} /> {formatDuration(service.duration_minutes)}
         </span>
       </div>
 

@@ -8,6 +8,7 @@ import { useCalendar } from "../hooks/useCalendar";
 import { getMonthRange, toDateString } from "../utils/date";
 import {
   addMinutesToTime,
+  formatDuration,
   generateAvailableSlots,
   timeToMinutes,
   type BusyRange,
@@ -508,7 +509,7 @@ export default function Book() {
             <p className="text-xs text-muted">
               {selectedServices.length}{" "}
               {selectedServices.length === 1 ? "service" : "services"} ·{" "}
-              {totalDuration} min
+              {formatDuration(totalDuration)}
             </p>
           </div>
           <button

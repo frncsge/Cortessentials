@@ -6,6 +6,17 @@ export function formatTime(time: string): string {
   return `${displayHour}:${minute} ${period}`;
 }
 
+export function formatDuration(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+  const hourLabel = hours === 1 ? "hr" : "hrs";
+
+  if (remainingMinutes === 0) return `${hours} ${hourLabel}`;
+  return `${hours} ${hourLabel} ${remainingMinutes} min`;
+}
+
 export function timeToMinutes(time: string): number {
   const [hourStr, minuteStr] = time.split(":");
   return Number(hourStr) * 60 + Number(minuteStr);

@@ -1,6 +1,6 @@
 import type { Service } from "../types/serviceType";
 import { formatDisplayDate } from "../utils/date";
-import { addMinutesToTime, formatTime } from "../utils/time";
+import { addMinutesToTime, formatDuration, formatTime } from "../utils/time";
 
 type BookingSummaryProps = {
   selectedServices: Service[];
@@ -48,7 +48,7 @@ export default function BookingSummary({
               <div>
                 <p className="font-medium">{service.name}</p>
                 <p className="text-xs text-muted">
-                  {service.duration_minutes} min
+                  {formatDuration(service.duration_minutes)}
                 </p>
               </div>
               <span className="font-medium tabular-nums shrink-0">
@@ -80,7 +80,9 @@ export default function BookingSummary({
         <div>
           <span className="text-sm font-medium block">Total</span>
           {totalDuration > 0 && (
-            <span className="text-xs text-muted">{totalDuration} min</span>
+            <span className="text-xs text-muted">
+              {formatDuration(totalDuration)}
+            </span>
           )}
         </div>
         <span className="text-subheading font-semibold tabular-nums">

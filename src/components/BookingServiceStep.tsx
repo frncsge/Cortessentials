@@ -1,5 +1,6 @@
 import { LuCheck, LuClock3 } from "react-icons/lu";
 import type { Service } from "../types/serviceType";
+import { formatDuration } from "../utils/time";
 
 type BookingServiceStepProps = {
   services: Service[];
@@ -68,7 +69,8 @@ export default function BookingServiceStep({
                   <div className="min-w-0 space-y-0.5">
                     <p className="font-medium truncate">{service.name}</p>
                     <span className="flex items-center gap-1 text-muted text-sm">
-                      <LuClock3 size={14} /> {service.duration_minutes} min
+                      <LuClock3 size={14} />{" "}
+                      {formatDuration(service.duration_minutes)}
                     </span>
                   </div>
                 </div>
