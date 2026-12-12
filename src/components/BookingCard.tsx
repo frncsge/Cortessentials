@@ -1,15 +1,10 @@
 import { formatTime } from "../utils/time";
 import type { Booking, BookingStatus } from "../types/bookingType";
+import StatusBadge from "./StatusBadge";
 
 type BookingCardProps = {
   booking: Booking;
   onUpdateStatus: (id: string, status: BookingStatus) => void;
-};
-
-const statusStyles: Record<BookingStatus, string> = {
-  confirmed: "bg-emerald-50 text-emerald-700",
-  completed: "bg-neutral-100 text-neutral-700",
-  cancelled: "bg-red-50 text-red-600",
 };
 
 export default function BookingCard({
@@ -27,11 +22,8 @@ export default function BookingCard({
             · {booking.total_duration_minutes} min
           </span>
         </p>
-        <span
-          className={`text-xs font-medium capitalize px-2.5 py-2 rounded-full ${statusStyles[booking.status]}`}
-        >
-          {booking.status}
-        </span>
+        
+        <StatusBadge status={booking.status} />
       </div>
 
       {/* row 2 */}
