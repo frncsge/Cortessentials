@@ -1,4 +1,4 @@
-type BookedService = {
+export type BookedService = {
   id: string;
   name: string;
   price: number;

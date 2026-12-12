@@ -1,16 +1,40 @@
 import { useEffect, useState } from "react";
 import { getMonthRange, formatDisplayDate } from "../../utils/date";
 import type { Booking, BookingStatus } from "../../types/bookingType";
+import type { Service } from "../../types/serviceType";
 import { supabase } from "../../lib/supabase";
 import Calendar from "../../components/Calendar";
 import BookingCard from "../../components/BookingCard";
+import Modal from "../../components/Modal";
+import EditBookingForm, {
+  type UpdateBookingPayload,
+} from "../../components/EditBookingForm";
 import { useCalendar } from "../../hooks/useCalendar";
 
 export default function AdminBookings() {
   const { currentMonth, selectedDate, handleMonthChange, setSelectedDate } =
     useCalendar();
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editingBooking, setEditingBooking] = useState<Booking | null>(null);
+
+  useEffect(() => {
+    const fetchServices = async () => {
+      const { data, error } = await supabase
+        .from("services")
+        .select("*")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true });
+
+      if (!error && data) {
+        setServices(data);
+      }
+    };
+
+    fetchServices();
+  }, []);
 
   useEffect(() => {
     const fetchBookings = async () => {
@@ -72,6 +96,35 @@ export default function AdminBookings() {
     }
   };
 
+  const handleUpdateBooking = async (payload: UpdateBookingPayload) => {
+    if (!editingBooking) return;
+
+    const { data, error } = await supabase
+      .from("bookings")
+      .update(payload)
+      .eq("id", editingBooking.id)
+      .select()
+      .single();
+
+    if (!error && data) {
+      const { firstDay, lastDay } = getMonthRange(currentMonth);
+      const isInCurrentMonth =
+        data.booking_date >= firstDay && data.booking_date <= lastDay;
+
+      setBookings((prev) => {
+        if (!isInCurrentMonth) {
+          return prev.filter((b) => b.id !== editingBooking.id);
+        }
+
+        return prev
+          .map((b) => (b.id === editingBooking.id ? data : b))
+          .sort((a, b) => a.start_time.localeCompare(b.start_time));
+      });
+
+      setEditingBooking(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <h1 className="font-display text-heading">Bookings</h1>
@@ -110,12 +163,28 @@ export default function AdminBookings() {
                   key={booking.id}
                   booking={booking}
                   onUpdateStatus={handleUpdateStatus}
+                  onEdit={setEditingBooking}
                 />
               ))}
             </div>
           )}
         </section>
       </div>
+
+      <Modal
+        isOpen={!!editingBooking}
+        onClose={() => setEditingBooking(null)}
+        title="Edit Booking"
+      >
+        {editingBooking && (
+          <EditBookingForm
+            booking={editingBooking}
+            services={services}
+            onSubmit={handleUpdateBooking}
+            onCancel={() => setEditingBooking(null)}
+          />
+        )}
+      </Modal>
     </div>
   );
 }

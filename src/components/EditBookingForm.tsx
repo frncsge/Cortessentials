@@ -1,0 +1,390 @@
+import { useEffect, useState } from "react";
+import { LuCheck, LuTriangleAlert } from "react-icons/lu";
+import { supabase } from "../lib/supabase";
+import type { BookedService, Booking } from "../types/bookingType";
+import type { Service } from "../types/serviceType";
+import {
+  addMinutesToTime,
+  formatTime,
+  timeToMinutes,
+} from "../utils/time";
+
+export type UpdateBookingPayload = {
+  booking_date: string;
+  start_time: string;
+  end_time: string;
+  services: BookedService[];
+  total_duration_minutes: number;
+  total_price: number;
+  notes: string | null;
+};
+
+type EditBookingFormProps = {
+  booking: Booking;
+  services: Service[];
+  onSubmit: (payload: UpdateBookingPayload) => Promise<void>;
+  onCancel: () => void;
+};
+
+type ConflictItem = {
+  label: string;
+  start_time: string;
+  end_time: string;
+};
+
+type DaySchedule = {
+  isClosed: boolean;
+  openTime: string | null;
+  closeTime: string | null;
+};
+
+export default function EditBookingForm({
+  booking,
+  services,
+  onSubmit,
+  onCancel,
+}: EditBookingFormProps) {
+  const [bookingDate, setBookingDate] = useState(booking.booking_date);
+  const [startTime, setStartTime] = useState(booking.start_time.slice(0, 5));
+  const [selectedServices, setSelectedServices] = useState<BookedService[]>(
+    booking.services,
+  );
+  const [notes, setNotes] = useState(booking.notes ?? "");
+  const [dayConflictsSource, setDayConflictsSource] = useState<ConflictItem[]>(
+    [],
+  );
+  const [daySchedule, setDaySchedule] = useState<DaySchedule | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Merge active catalog services with any already-booked service (in case one was hidden/deleted)
+  const selectableServices: BookedService[] = [
+    ...services.map((s) => ({
+      id: s.id,
+      name: s.name,
+      price: s.price,
+      duration: s.duration_minutes,
+    })),
+    ...booking.services.filter(
+      (bs) => !services.some((s) => s.id === bs.id),
+    ),
+  ];
+
+  const totalDuration = selectedServices.reduce(
+    (sum, s) => sum + s.duration,
+    0,
+  );
+  const totalPrice = selectedServices.reduce((sum, s) => sum + s.price, 0);
+  const endTime =
+    startTime && totalDuration > 0
+      ? addMinutesToTime(startTime, totalDuration)
+      : "";
+
+  // Fetch other confirmed bookings, blocked times, and shop hours on the chosen date
+  useEffect(() => {
+    if (!bookingDate) return;
+
+    const [y, m, d] = bookingDate.split("-").map(Number);
+    const dayOfWeek = new Date(y, m - 1, d).getDay();
+
+    const fetchDayInfo = async () => {
+      const [bookingsRes, blockedRes, overrideRes, weeklyRes] =
+        await Promise.all([
+          supabase
+            .from("bookings")
+            .select("id, client_name, start_time, end_time")
+            .eq("booking_date", bookingDate)
+            .eq("status", "confirmed")
+            .neq("id", booking.id),
+          supabase
+            .from("blocked_times")
+            .select("reason, start_time, end_time")
+            .eq("block_date", bookingDate),
+          supabase
+            .from("date_overrides")
+            .select("is_closed, start_time, end_time")
+            .eq("override_date", bookingDate)
+            .maybeSingle(),
+          supabase
+            .from("weekly_hours")
+            .select("is_open, start_time, end_time")
+            .eq("day_of_week", dayOfWeek)
+            .maybeSingle(),
+        ]);
+
+      const items: ConflictItem[] = [];
+
+      if (!bookingsRes.error && bookingsRes.data) {
+        for (const b of bookingsRes.data) {
+          items.push({
+            label: `${b.client_name}'s booking`,
+            start_time: b.start_time,
+            end_time: b.end_time,
+          });
+        }
+      }
+
+      if (!blockedRes.error && blockedRes.data) {
+        for (const bl of blockedRes.data) {
+          items.push({
+            label: bl.reason ? `Blocked (${bl.reason})` : "Blocked time",
+            start_time: bl.start_time,
+            end_time: bl.end_time,
+          });
+        }
+      }
+
+      setDayConflictsSource(items);
+
+      const override = !overrideRes.error ? overrideRes.data : null;
+      const weekly = !weeklyRes.error ? weeklyRes.data : null;
+
+      if (override) {
+        setDaySchedule({
+          isClosed: override.is_closed,
+          openTime: override.start_time,
+          closeTime: override.end_time,
+        });
+      } else if (weekly) {
+        setDaySchedule({
+          isClosed: !weekly.is_open,
+          openTime: weekly.start_time,
+          closeTime: weekly.end_time,
+        });
+      } else {
+        setDaySchedule(null);
+      }
+    };
+
+    fetchDayInfo();
+  }, [bookingDate, booking.id]);
+
+  // Compute live warnings (schedule + overlapping bookings/blocked times)
+  const warnings: string[] = [];
+
+  if (daySchedule) {
+    if (daySchedule.isClosed) {
+      warnings.push("Shop is scheduled as closed on this day.");
+    } else if (
+      daySchedule.openTime &&
+      daySchedule.closeTime &&
+      startTime &&
+      endTime
+    ) {
+      const startMin = timeToMinutes(startTime);
+      const endMin = timeToMinutes(endTime);
+      const openMin = timeToMinutes(daySchedule.openTime);
+      const closeMin = timeToMinutes(daySchedule.closeTime);
+
+      if (startMin < openMin || endMin > closeMin) {
+        warnings.push(
+          `Outside scheduled hours (${formatTime(daySchedule.openTime)} – ${formatTime(daySchedule.closeTime)}).`,
+        );
+      }
+    }
+  }
+
+  if (startTime && endTime) {
+    const startMin = timeToMinutes(startTime);
+    const endMin = timeToMinutes(endTime);
+
+    for (const item of dayConflictsSource) {
+      if (
+        startMin < timeToMinutes(item.end_time) &&
+        endMin > timeToMinutes(item.start_time)
+      ) {
+        warnings.push(
+          `Overlaps with ${item.label} (${formatTime(item.start_time)} – ${formatTime(item.end_time)}).`,
+        );
+      }
+    }
+  }
+
+  const handleToggleService = (item: BookedService) => {
+    setSelectedServices((prev) =>
+      prev.some((s) => s.id === item.id)
+        ? prev.filter((s) => s.id !== item.id)
+        : [...prev, item],
+    );
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!bookingDate) {
+      setError("Please select a date.");
+      return;
+    }
+
+    if (!startTime) {
+      setError("Please select a start time.");
+      return;
+    }
+
+    if (selectedServices.length === 0) {
+      setError("Select at least one service.");
+      return;
+    }
+
+    if (timeToMinutes(startTime) + totalDuration > 24 * 60) {
+      setError("Selected time extends past midnight.");
+      return;
+    }
+
+    setSaving(true);
+    setError(null);
+
+    try {
+      await onSubmit({
+        booking_date: bookingDate,
+        start_time: startTime,
+        end_time: endTime,
+        services: selectedServices,
+        total_duration_minutes: totalDuration,
+        total_price: totalPrice,
+        notes: notes.trim() || null,
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4 pt-4">
+      {/* Read-only Client Context */}
+      <div className="rounded-lg bg-neutral-50 border border-black/5 px-3.5 py-2.5">
+        <p className="text-sm font-medium">{booking.client_name}</p>
+        <p className="text-xs text-muted">
+          {booking.client_phone} · {booking.client_email}
+        </p>
+      </div>
+
+      {/* Date & Time */}
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1">
+          <label htmlFor="edit-booking-date" className="block text-sm font-medium">
+            Date
+          </label>
+          <input
+            id="edit-booking-date"
+            type="date"
+            value={bookingDate}
+            onChange={(e) => setBookingDate(e.target.value)}
+            className="input-field text-base sm:text-sm"
+          />
+        </div>
+
+        <div className="space-y-1">
+          <label htmlFor="edit-booking-time" className="block text-sm font-medium">
+            Start Time
+          </label>
+          <input
+            id="edit-booking-time"
+            type="time"
+            value={startTime}
+            onChange={(e) => setStartTime(e.target.value)}
+            className="input-field text-base sm:text-sm"
+          />
+        </div>
+      </div>
+
+      {startTime && endTime && (
+        <p className="text-xs text-muted -mt-2">
+          Slot: {formatTime(startTime)} – {formatTime(endTime)} ({totalDuration}{" "}
+          min)
+        </p>
+      )}
+
+      {/* Soft Schedule & Conflict Warnings */}
+      {warnings.length > 0 && (
+        <div className="rounded-lg bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800 space-y-1">
+          <p className="font-medium flex items-center gap-1.5">
+            <LuTriangleAlert size={14} className="shrink-0" />
+            Heads up
+          </p>
+          <ul className="list-disc list-inside space-y-0.5">
+            {warnings.map((warning, idx) => (
+              <li key={idx}>{warning}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Services Multi-Select */}
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium">Services</span>
+          <span className="text-xs text-muted tabular-nums">
+            {totalDuration} min · ₱{totalPrice}
+          </span>
+        </div>
+
+        <div className="max-h-44 overflow-y-auto space-y-1.5 pr-0.5">
+          {selectableServices.map((item) => {
+            const checked = selectedServices.some((s) => s.id === item.id);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleToggleService(item)}
+                aria-pressed={checked}
+                className={`w-full text-left px-3 py-2 rounded-lg border text-sm flex items-center justify-between gap-2 cursor-pointer transition ${
+                  checked
+                    ? "border-dark bg-neutral-50"
+                    : "border-black/15 bg-white hover:bg-neutral-50"
+                }`}
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
+                      checked
+                        ? "bg-dark text-light border-dark"
+                        : "border-black/25 bg-white"
+                    }`}
+                  >
+                    {checked && <LuCheck size={11} />}
+                  </span>
+                  <span className="truncate font-medium">{item.name}</span>
+                </span>
+                <span className="text-xs text-muted shrink-0 tabular-nums">
+                  {item.duration}m · ₱{item.price}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Notes */}
+      <div className="space-y-1">
+        <label htmlFor="edit-booking-notes" className="block text-sm font-medium">
+          Notes <span className="text-muted font-normal">(optional)</span>
+        </label>
+        <textarea
+          id="edit-booking-notes"
+          rows={2}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          placeholder="Add a note for this booking..."
+          className="input-field text-base sm:text-sm resize-none"
+        />
+      </div>
+
+      {error && <p className="text-sm text-red-600">{error}</p>}
+
+      <div className="flex justify-end gap-2 pt-2">
+        <button
+          type="button"
+          onClick={onCancel}
+          disabled={saving}
+          className="btn-outline text-sm"
+        >
+          Cancel
+        </button>
+        <button type="submit" disabled={saving} className="btn-primary text-sm">
+          {saving ? "Saving..." : "Save Changes"}
+        </button>
+      </div>
+    </form>
+  );
+}

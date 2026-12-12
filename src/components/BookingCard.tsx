@@ -5,11 +5,13 @@ import StatusBadge from "./StatusBadge";
 type BookingCardProps = {
   booking: Booking;
   onUpdateStatus: (id: string, status: BookingStatus) => void;
+  onEdit: (booking: Booking) => void;
 };
 
 export default function BookingCard({
   booking,
   onUpdateStatus,
+  onEdit,
 }: BookingCardProps) {
   return (
     <div className="card p-5 space-y-6">
@@ -46,6 +48,13 @@ export default function BookingCard({
       {/* row 3 */}
       {booking.status === "confirmed" && (
         <div className="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onClick={() => onEdit(booking)}
+            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-black/15 hover:bg-neutral-100 cursor-pointer transition"
+          >
+            Edit
+          </button>
           <button
             type="button"
             onClick={() => onUpdateStatus(booking.id, "cancelled")}
