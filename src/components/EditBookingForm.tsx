@@ -373,7 +373,7 @@ export default function EditBookingForm({
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <div className="sticky bottom-0 bg-white pt-3 pb-1 border-t border-black/5 flex justify-end gap-2">
+      <div className="sticky bottom-0 bg-white pt-4 flex justify-end gap-2">
         <button
           type="button"
           onClick={onCancel}
