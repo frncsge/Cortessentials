@@ -1,5 +1,6 @@
 import Modal from "../../components/Modal";
 import { useState } from "react";
+import AdminServiceCard from "../../components/AdminServiceCard";
 
 export default function AdminServices() {
   const [isOpen, setIsOpen] = useState(false);
@@ -9,7 +10,7 @@ export default function AdminServices() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-display text-heading">Services</h1>
-          <span>3 active · 4 total</span>
+          <span className="text-muted text-sm">3 active · 4 total</span>
         </div>
         <button className="btn-primary text-sm" onClick={() => setIsOpen(true)}>
           + Add Service
@@ -23,6 +24,8 @@ export default function AdminServices() {
       >
         <div>Hello</div>
       </Modal>
+
+      <AdminServiceCard />
     </div>
   );
 }

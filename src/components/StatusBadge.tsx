@@ -1,13 +1,17 @@
 import type { BookingStatus } from "../types/bookingType";
 
+type BadgeStatus = BookingStatus | "active" | "hidden";
+
 type StatusBageProps = {
-  status: BookingStatus;
+  status: BadgeStatus;
 };
 
-const statusStyles: Record<BookingStatus, string> = {
+const statusStyles: Record<BadgeStatus, string> = {
   confirmed: "bg-emerald-50 text-emerald-700",
   completed: "bg-neutral-100 text-neutral-700",
   cancelled: "bg-red-50 text-red-600",
+  active: "bg-emerald-50 text-emerald-700",
+  hidden: "bg-neutral-100 text-neutral-700",
 };
 
 export default function StatusBadge({ status }: StatusBageProps) {
