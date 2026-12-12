@@ -320,7 +320,7 @@ export default function EditBookingForm({
           </span>
         </div>
 
-        <div className="max-h-44 overflow-y-auto space-y-1.5 pr-0.5">
+        <div className="space-y-1.5">
           {selectableServices.map((item) => {
             const checked = selectedServices.some((s) => s.id === item.id);
             return (
@@ -373,7 +373,7 @@ export default function EditBookingForm({
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <div className="flex justify-end gap-2 py-2">
+      <div className="sticky bottom-0 bg-white pt-3 pb-1 border-t border-black/5 flex justify-end gap-2">
         <button
           type="button"
           onClick={onCancel}
