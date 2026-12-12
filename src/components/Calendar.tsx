@@ -6,8 +6,10 @@ type CalendarProps = {
   selectedDate: string;
   onMonthChange: (date: Date) => void;
   onSelectDate: (date: string) => void;
-  highlightedDates: Set<string>;
+  highlightedDates?: Set<string>;
   mutedDates?: Set<string>;
+  disabledDates?: Set<string>;
+  disablePast?: boolean;
 };
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -19,12 +21,19 @@ export default function Calendar({
   onSelectDate,
   highlightedDates,
   mutedDates,
+  disabledDates,
+  disablePast = false,
 }: CalendarProps) {
   const year = currentMonth.getFullYear();
   const month = currentMonth.getMonth();
   const startDayOfWeek = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const todayStr = toDateString(new Date());
+  const today = new Date();
+  const todayStr = toDateString(today);
+  const isPrevMonthDisabled =
+    disablePast &&
+    (year < today.getFullYear() ||
+      (year === today.getFullYear() && month <= today.getMonth()));
 
   const monthLabel = currentMonth.toLocaleDateString("en-US", {
     month: "long",
@@ -41,7 +50,8 @@ export default function Calendar({
           <button
             type="button"
             aria-label="Previous month"
-            className="p-2 rounded-lg hover:bg-neutral-100 cursor-pointer transition"
+            disabled={isPrevMonthDisabled}
+            className="p-2 rounded-lg hover:bg-neutral-100 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent transition"
             onClick={() => onMonthChange(new Date(year, month - 1, 1))}
           >
             <LuChevronLeft size={18} />
@@ -74,24 +84,28 @@ export default function Calendar({
             const dateStr = toDateString(new Date(year, month, day));
             const isSelected = dateStr === selectedDate;
             const isToday = dateStr === todayStr;
-            const isHighlighted = highlightedDates.has(dateStr) ?? false;
+            const isHighlighted = highlightedDates?.has(dateStr) ?? false;
             const isMuted = mutedDates?.has(dateStr) ?? false;
+            const isPast = disablePast && dateStr < todayStr;
+            const isDisabled = isPast || (disabledDates?.has(dateStr) ?? false);
 
             return (
               <button
                 key={day}
                 type="button"
+                disabled={isDisabled}
                 onClick={() => onSelectDate(dateStr)}
                 className={`relative aspect-square rounded-lg flex 
-                    flex-col items-center justify-center 
-                    cursor-pointer ${
-                      isSelected
-                        ? "bg-dark text-light font-medium"
-                        : isToday
-                          ? `border border-dark font-medium ${isMuted ? "text-neutral-400" : ""}`
-                          : isMuted
-                            ? "text-neutral-400 hover:bg-neutral-100"
-                            : "hover:bg-neutral-100"
+                    flex-col items-center justify-center ${
+                      isDisabled
+                        ? "text-neutral-300 cursor-not-allowed"
+                        : isSelected
+                          ? "bg-dark text-light font-medium cursor-pointer"
+                          : isToday
+                            ? `border border-dark font-medium cursor-pointer ${isMuted ? "text-neutral-400" : ""}`
+                            : isMuted
+                              ? "text-neutral-400 hover:bg-neutral-100 cursor-pointer"
+                              : "hover:bg-neutral-100 cursor-pointer"
                     }`}
               >
                 <span>{day}</span>

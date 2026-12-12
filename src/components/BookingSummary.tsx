@@ -1,7 +1,11 @@
 import type { Service } from "../types/serviceType";
+import { formatDisplayDate } from "../utils/date";
+import { addMinutesToTime, formatTime } from "../utils/time";
 
 type BookingSummaryProps = {
   selectedServices: Service[];
+  selectedDate?: string | null;
+  selectedTime?: string | null;
   ctaLabel?: string;
   onCtaClick?: () => void;
   ctaDisabled?: boolean;
@@ -9,6 +13,8 @@ type BookingSummaryProps = {
 
 export default function BookingSummary({
   selectedServices,
+  selectedDate,
+  selectedTime,
   ctaLabel,
   onCtaClick,
   ctaDisabled,
@@ -18,6 +24,11 @@ export default function BookingSummary({
     (sum, s) => sum + s.duration_minutes,
     0,
   );
+
+  const timeRange =
+    selectedTime && totalDuration > 0
+      ? `${formatTime(selectedTime)} – ${formatTime(addMinutesToTime(selectedTime, totalDuration))}`
+      : null;
 
   return (
     <div className="card p-5 space-y-4">
@@ -45,6 +56,23 @@ export default function BookingSummary({
               </span>
             </div>
           ))}
+        </div>
+      )}
+
+      {selectedDate && (
+        <div className="border-t border-black/10 pt-3 space-y-1.5 text-sm">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted">Date</span>
+            <span className="font-medium text-right">
+              {formatDisplayDate(selectedDate)}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted">Time</span>
+            <span className="font-medium text-right">
+              {timeRange ?? "Pick a time"}
+            </span>
+          </div>
         </div>
       )}
 
