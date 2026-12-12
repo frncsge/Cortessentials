@@ -19,7 +19,7 @@ export default function AdminServiceCard({
     <div className="card p-4 flex flex-col lg:flex-row justify-between gap-4">
       <div className={`space-y-1 ${service.is_active ? "" : "opacity-65"}`}>
         <div className="flex items-center gap-2">
-          <h2 className="text-subheading font-medium">{service.name}</h2>
+          <h2 className="font-medium">{service.name}</h2>
           <StatusBadge status={service.is_active ? "active" : "hidden"} />
         </div>
         <span className="flex items-center gap-1 text-muted text-sm">
