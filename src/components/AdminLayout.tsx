@@ -99,7 +99,9 @@ export default function AdminLayout() {
       )}
 
       <main className="flex-1 bg-neutral-50 p-6 md:p-10">
-        <Outlet />
+        <div className="max-w-7xl">
+          <Outlet />
+        </div>
       </main>
     </div>
   );
