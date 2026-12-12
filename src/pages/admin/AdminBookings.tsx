@@ -1,7 +1,11 @@
-import { useEffect, useState } from "react";
-import { getMonthRange, formatDisplayDate } from "../../utils/date";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  getMonthKey,
+  getMonthRange,
+  formatDisplayDate,
+} from "../../utils/date";
 import type { Booking, BookingStatus } from "../../types/bookingType";
-import type { Service } from "../../types/serviceType";
 import { supabase } from "../../lib/supabase";
 import Calendar from "../../components/Calendar";
 import BookingCard from "../../components/BookingCard";
@@ -10,36 +14,32 @@ import EditBookingForm, {
   type UpdateBookingPayload,
 } from "../../components/EditBookingForm";
 import { useCalendar } from "../../hooks/useCalendar";
+import {
+  ADMIN_SERVICES_QUERY_KEY,
+  fetchAdminServices,
+} from "./AdminServices";
 
 export default function AdminBookings() {
+  const queryClient = useQueryClient();
   const { currentMonth, selectedDate, handleMonthChange, setSelectedDate } =
     useCalendar();
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [services, setServices] = useState<Service[]>([]);
-  const [loading, setLoading] = useState(true);
   const [editingBooking, setEditingBooking] = useState<Booking | null>(null);
 
-  useEffect(() => {
-    const fetchServices = async () => {
-      const { data, error } = await supabase
-        .from("services")
-        .select("*")
-        .eq("is_active", true)
-        .order("sort_order", { ascending: true })
-        .order("created_at", { ascending: true });
+  const monthKey = getMonthKey(currentMonth);
+  const bookingsQueryKey = ["admin", "bookings", monthKey] as const;
 
-      if (!error && data) {
-        setServices(data);
-      }
-    };
+  // Shared cached services list (filter active for EditBookingForm)
+  const { data: allServices = [] } = useQuery({
+    queryKey: ADMIN_SERVICES_QUERY_KEY,
+    queryFn: fetchAdminServices,
+    staleTime: 1000 * 60 * 5,
+  });
+  const activeServices = allServices.filter((s) => s.is_active);
 
-    fetchServices();
-  }, []);
-
-  useEffect(() => {
-    const fetchBookings = async () => {
-      setLoading(true);
-
+  // Per-month cached bookings (short staleTime so new client bookings refresh silently)
+  const { data: bookings = [], isLoading: loading } = useQuery({
+    queryKey: bookingsQueryKey,
+    queryFn: async (): Promise<Booking[]> => {
       const { firstDay, lastDay } = getMonthRange(currentMonth);
 
       const { data, error } = await supabase
@@ -49,15 +49,11 @@ export default function AdminBookings() {
         .lte("booking_date", lastDay)
         .order("start_time", { ascending: true });
 
-      if (!error && data) {
-        setBookings(data);
-      }
-
-      setLoading(false);
-    };
-
-    fetchBookings();
-  }, [currentMonth]);
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 1000 * 30,
+  });
 
   const selectedDateBookings = bookings.filter(
     (b) => b.booking_date === selectedDate,
@@ -90,7 +86,7 @@ export default function AdminBookings() {
       .eq("id", id);
 
     if (!error) {
-      setBookings((prev) =>
+      queryClient.setQueryData<Booking[]>(bookingsQueryKey, (prev = []) =>
         prev.map((b) => (b.id === id ? { ...b, status } : b)),
       );
     }
@@ -107,11 +103,10 @@ export default function AdminBookings() {
       .single();
 
     if (!error && data) {
-      const { firstDay, lastDay } = getMonthRange(currentMonth);
-      const isInCurrentMonth =
-        data.booking_date >= firstDay && data.booking_date <= lastDay;
+      const targetMonthKey = data.booking_date.slice(0, 7); // "YYYY-MM"
+      const isInCurrentMonth = targetMonthKey === monthKey;
 
-      setBookings((prev) => {
+      queryClient.setQueryData<Booking[]>(bookingsQueryKey, (prev = []) => {
         if (!isInCurrentMonth) {
           return prev.filter((b) => b.id !== editingBooking.id);
         }
@@ -120,6 +115,13 @@ export default function AdminBookings() {
           .map((b) => (b.id === editingBooking.id ? data : b))
           .sort((a, b) => a.start_time.localeCompare(b.start_time));
       });
+
+      // If moved to a different month, invalidate that month's cache so it fetches fresh data when opened
+      if (!isInCurrentMonth) {
+        queryClient.invalidateQueries({
+          queryKey: ["admin", "bookings", targetMonthKey],
+        });
+      }
 
       setEditingBooking(null);
     }
@@ -179,7 +181,7 @@ export default function AdminBookings() {
         {editingBooking && (
           <EditBookingForm
             booking={editingBooking}
-            services={services}
+            services={activeServices}
             onSubmit={handleUpdateBooking}
             onCancel={() => setEditingBooking(null)}
           />

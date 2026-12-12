@@ -2,6 +2,7 @@ import { NavLink, Outlet } from "react-router";
 import type { IconType } from "react-icons";
 import { LuCalendarCheck, LuClock, LuScissors, LuLogOut } from "react-icons/lu";
 import { supabase } from "../lib/supabase";
+import { queryClient } from "../lib/queryClient";
 import { FiSidebar } from "react-icons/fi";
 import { useState } from "react";
 
@@ -30,6 +31,7 @@ export default function AdminLayout() {
   const handleLogout = async () => {
     if (!confirm("Are you sure you want to log out?")) return;
     await supabase.auth.signOut();
+    queryClient.clear();
   };
 
   return (

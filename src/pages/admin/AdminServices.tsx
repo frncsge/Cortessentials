@@ -1,34 +1,34 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Modal from "../../components/Modal";
 import AdminServiceCard from "../../components/AdminServiceCard";
 import ServiceForm from "../../components/ServiceForm";
 import { supabase } from "../../lib/supabase";
 import type { Service, ServicePayload } from "../../types/serviceType";
 
+export const ADMIN_SERVICES_QUERY_KEY = ["admin", "services"] as const;
+
+export async function fetchAdminServices(): Promise<Service[]> {
+  const { data, error } = await supabase
+    .from("services")
+    .select("*")
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (error) throw error;
+  return data ?? [];
+}
+
 export default function AdminServices() {
-  const [services, setServices] = useState<Service[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(false);
   const [editingService, setEditingService] = useState<Service | null>(null);
 
-  useEffect(() => {
-    const fetchServices = async () => {
-      setLoading(true);
-      const { data, error } = await supabase
-        .from("services")
-        .select("*")
-        .order("sort_order", { ascending: true })
-        .order("created_at", { ascending: true });
-
-      if (!error && data) {
-        setServices(data);
-      }
-
-      setLoading(false);
-    };
-
-    fetchServices();
-  }, []);
+  const { data: services = [], isLoading: loading } = useQuery({
+    queryKey: ADMIN_SERVICES_QUERY_KEY,
+    queryFn: fetchAdminServices,
+    staleTime: 1000 * 60 * 5,
+  });
 
   const activeCount = services.filter((s) => s.is_active).length;
 
@@ -57,8 +57,10 @@ export default function AdminServices() {
         .single();
 
       if (!error && data) {
-        setServices((prev) =>
-          prev.map((s) => (s.id === editingService.id ? data : s)),
+        queryClient.setQueryData<Service[]>(
+          ADMIN_SERVICES_QUERY_KEY,
+          (prev = []) =>
+            prev.map((s) => (s.id === editingService.id ? data : s)),
         );
         handleCloseModal();
       }
@@ -72,7 +74,10 @@ export default function AdminServices() {
       .single();
 
     if (!error && data) {
-      setServices((prev) => [...prev, data]);
+      queryClient.setQueryData<Service[]>(
+        ADMIN_SERVICES_QUERY_KEY,
+        (prev = []) => [...prev, data],
+      );
       handleCloseModal();
     }
   };
@@ -95,10 +100,12 @@ export default function AdminServices() {
       .eq("id", service.id);
 
     if (!error) {
-      setServices((prev) =>
-        prev.map((s) =>
-          s.id === service.id ? { ...s, is_active: nextActive } : s,
-        ),
+      queryClient.setQueryData<Service[]>(
+        ADMIN_SERVICES_QUERY_KEY,
+        (prev = []) =>
+          prev.map((s) =>
+            s.id === service.id ? { ...s, is_active: nextActive } : s,
+          ),
       );
     }
   };
@@ -114,7 +121,10 @@ export default function AdminServices() {
       .eq("id", service.id);
 
     if (!error) {
-      setServices((prev) => prev.filter((s) => s.id !== service.id));
+      queryClient.setQueryData<Service[]>(
+        ADMIN_SERVICES_QUERY_KEY,
+        (prev = []) => prev.filter((s) => s.id !== service.id),
+      );
     }
   };
 
@@ -148,7 +158,7 @@ export default function AdminServices() {
         <p className="text-muted text-sm">Loading services...</p>
       ) : services.length === 0 ? (
         <div className="card p-8 text-center text-muted text-sm">
-          No services yet.
+          No services yet. Click "+ Add Service" to add your first one.
         </div>
       ) : (
         <div className="space-y-3">

@@ -1,3 +1,4 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Calendar from "../../components/Calendar";
 import WeeklyHoursCard from "../../components/WeeklyHoursCard";
 import DateOverrideCard, {
@@ -7,10 +8,10 @@ import BlockedTimesCard, {
   type BlockedTimePayload,
 } from "../../components/BlockedTimesCard";
 import { useCalendar } from "../../hooks/useCalendar";
-import { useState, useEffect } from "react";
 import { supabase } from "../../lib/supabase";
 import {
   formatDisplayDate,
+  getMonthKey,
   getMonthRange,
   toDateString,
 } from "../../utils/date";
@@ -20,37 +21,39 @@ import type {
   BlockedTime,
 } from "../../types/scheduleType";
 
+type MonthScheduleData = {
+  dateOverrides: DateOverride[];
+  blockedTimes: BlockedTime[];
+};
+
+const WEEKLY_HOURS_QUERY_KEY = ["admin", "weekly_hours"] as const;
+
 export default function AdminSchedule() {
+  const queryClient = useQueryClient();
   const { currentMonth, selectedDate, setSelectedDate, handleMonthChange } =
     useCalendar();
-  const [weeklyHours, setWeeklyHours] = useState<WeeklyHour[]>([]);
-  const [dateOverrides, setDateOverrides] = useState<DateOverride[]>([]);
-  const [blockedTimes, setBlockedTimes] = useState<BlockedTime[]>([]);
-  const [loadingWeekly, setLoadingWeekly] = useState(true);
-  const [loading, setLoading] = useState(true);
+  const monthKey = getMonthKey(currentMonth);
+  const monthScheduleKey = ["admin", "schedule", monthKey] as const;
 
-  // fetch weekly hours
-  useEffect(() => {
-    const fetchWeeklyHours = async () => {
+  // Fetch & cache weekly hours
+  const { data: weeklyHours = [], isLoading: loadingWeekly } = useQuery({
+    queryKey: WEEKLY_HOURS_QUERY_KEY,
+    queryFn: async (): Promise<WeeklyHour[]> => {
       const { data, error } = await supabase
         .from("weekly_hours")
         .select("*")
         .order("day_of_week", { ascending: true });
 
-      if (!error && data) {
-        setWeeklyHours(data);
-      }
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 1000 * 60 * 10,
+  });
 
-      setLoadingWeekly(false);
-    };
-
-    fetchWeeklyHours();
-  }, []);
-
-  // fetch date overrides and blocked times
-  useEffect(() => {
-    const fetchMonthSchedule = async () => {
-      setLoading(true);
+  // Fetch & cache date overrides and blocked times per month
+  const { data: monthSchedule, isLoading: loading } = useQuery({
+    queryKey: monthScheduleKey,
+    queryFn: async (): Promise<MonthScheduleData> => {
       const { firstDay, lastDay } = getMonthRange(currentMonth);
 
       const [overridesRes, blockRes] = await Promise.all([
@@ -67,19 +70,19 @@ export default function AdminSchedule() {
           .order("start_time", { ascending: true }),
       ]);
 
-      if (!overridesRes.error && overridesRes.data) {
-        setDateOverrides(overridesRes.data);
-      }
+      if (overridesRes.error) throw overridesRes.error;
+      if (blockRes.error) throw blockRes.error;
 
-      if (!blockRes.error && blockRes.data) {
-        setBlockedTimes(blockRes.data);
-      }
+      return {
+        dateOverrides: overridesRes.data ?? [],
+        blockedTimes: blockRes.data ?? [],
+      };
+    },
+    staleTime: 1000 * 60 * 5,
+  });
 
-      setLoading(false);
-    };
-
-    fetchMonthSchedule();
-  }, [currentMonth]);
+  const dateOverrides = monthSchedule?.dateOverrides ?? [];
+  const blockedTimes = monthSchedule?.blockedTimes ?? [];
 
   const handleSaveWeeklyHours = async (updated: WeeklyHour[]) => {
     const { error } = await supabase
@@ -87,7 +90,7 @@ export default function AdminSchedule() {
       .upsert(updated, { onConflict: "day_of_week" });
 
     if (!error) {
-      setWeeklyHours(updated);
+      queryClient.setQueryData<WeeklyHour[]>(WEEKLY_HOURS_QUERY_KEY, updated);
     }
   };
 
@@ -102,10 +105,15 @@ export default function AdminSchedule() {
       .single();
 
     if (!error && data) {
-      setDateOverrides((prev) => [
-        ...prev.filter((o) => o.override_date !== selectedDate),
-        data,
-      ]);
+      queryClient.setQueryData<MonthScheduleData>(monthScheduleKey, (prev) => ({
+        dateOverrides: [
+          ...(prev?.dateOverrides ?? []).filter(
+            (o) => o.override_date !== selectedDate,
+          ),
+          data,
+        ],
+        blockedTimes: prev?.blockedTimes ?? [],
+      }));
     }
   };
 
@@ -116,9 +124,12 @@ export default function AdminSchedule() {
       .eq("override_date", selectedDate);
 
     if (!error) {
-      setDateOverrides((prev) =>
-        prev.filter((o) => o.override_date !== selectedDate),
-      );
+      queryClient.setQueryData<MonthScheduleData>(monthScheduleKey, (prev) => ({
+        dateOverrides: (prev?.dateOverrides ?? []).filter(
+          (o) => o.override_date !== selectedDate,
+        ),
+        blockedTimes: prev?.blockedTimes ?? [],
+      }));
     }
   };
 
@@ -130,11 +141,12 @@ export default function AdminSchedule() {
       .single();
 
     if (!error && data) {
-      setBlockedTimes((prev) =>
-        [...prev, data].sort((a, b) =>
+      queryClient.setQueryData<MonthScheduleData>(monthScheduleKey, (prev) => ({
+        dateOverrides: prev?.dateOverrides ?? [],
+        blockedTimes: [...(prev?.blockedTimes ?? []), data].sort((a, b) =>
           a.start_time.localeCompare(b.start_time),
         ),
-      );
+      }));
     }
   };
 
@@ -145,7 +157,10 @@ export default function AdminSchedule() {
       .eq("id", id);
 
     if (!error) {
-      setBlockedTimes((prev) => prev.filter((b) => b.id !== id));
+      queryClient.setQueryData<MonthScheduleData>(monthScheduleKey, (prev) => ({
+        dateOverrides: prev?.dateOverrides ?? [],
+        blockedTimes: (prev?.blockedTimes ?? []).filter((b) => b.id !== id),
+      }));
     }
   };
 
