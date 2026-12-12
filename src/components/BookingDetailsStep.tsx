@@ -93,7 +93,7 @@ export default function BookingDetailsStep({
           <h1 className="font-display text-heading">Your details</h1>
         </div>
         <p className="text-muted text-sm">
-          Fill in your contact info so we can reserve your spot.
+          Fill in your contact info to reserve your spot.
         </p>
       </div>
 
