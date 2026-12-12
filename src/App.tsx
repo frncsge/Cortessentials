@@ -6,12 +6,14 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import AdminLayout from "./components/AdminLayout";
 import AdminSchedule from "./pages/admin/AdminSchedule";
 import AdminServices from "./pages/admin/AdminServices";
+import Book from "./pages/Book";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Index />} />
+        <Route path="/book" element={<Book />} />
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route
           path="/admin"

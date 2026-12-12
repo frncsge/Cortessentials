@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import heroImage from "../assets/hero-image.jpg";
 import { BOOKING_URL } from "../constants/links";
 import { easeOut, motion } from "motion/react";
@@ -24,17 +25,15 @@ function Hero() {
           Check my offered services, see the prices, and reserve your spot online.
         </motion.p>
 
-        <motion.a
+        <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: easeOut }}
-          href={BOOKING_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-primary"
         >
-          Book now
-        </motion.a>
+          <Link to={BOOKING_URL} className="btn-primary">
+            Book now
+          </Link>
+        </motion.div>
       </div>
       <div className="w-full min-h-0 overflow-hidden">
         <img

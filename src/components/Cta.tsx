@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import ctaImg from "../assets/cta-img.jpg";
 import { BOOKING_URL } from "../constants/links";
 
@@ -17,14 +18,12 @@ function Cta() {
         <div className="relative z-10 text-light text-center flex flex-col items-center">
           <h2 className="text-heading font-display">Ready for a fresh cut?</h2>
           <p>Reserve your slot online in seconds.</p>
-          <a
-            href={BOOKING_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            to={BOOKING_URL}
             className="bg-light text-dark px-4 py-2 font-medium mt-4"
           >
             Book now
-          </a>
+          </Link>
         </div>
       </div>
     </section>

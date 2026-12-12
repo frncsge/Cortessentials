@@ -38,11 +38,11 @@
 }
 
 @utility btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 bg-dark text-light font-medium cursor-pointer hover:bg-neutral-800 disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 bg-dark text-light font-medium cursor-pointer hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-dark;
 }
 
 @utility btn-outline {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 bg-white text-dark border border-black/15 shadow-xs font-medium cursor-pointer hover:bg-dark hover:text-light;
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 bg-white text-dark border border-black/15 shadow-xs font-medium cursor-pointer hover:bg-dark hover:text-light disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-dark;
 }
 
 @utility input-field {

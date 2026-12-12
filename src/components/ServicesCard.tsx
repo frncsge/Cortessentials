@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+
 type Prop = {
   img: string;
   label: string;
@@ -23,14 +25,20 @@ function ServicesCard({ img, label, caption, price, href, btnLabel }: Prop) {
         <p className="text-muted mb-4">{caption}</p>
         <div className="mt-auto flex flex-col items-start gap-4">
           <h3 className="font-bold text-subheading">{price}</h3>
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full btn-outline"
-          >
-            {btnLabel}
-          </a>
+          {href.startsWith("/") ? (
+            <Link to={href} className="w-full btn-outline">
+              {btnLabel}
+            </Link>
+          ) : (
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full btn-outline"
+            >
+              {btnLabel}
+            </a>
+          )}
         </div>
       </div>
     </div>
