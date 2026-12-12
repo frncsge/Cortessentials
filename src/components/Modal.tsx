@@ -18,13 +18,18 @@ export default function Modal({
   useEffect(() => {
     if (!isOpen) return;
 
+    document.body.style.overflow = "hidden";
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
 
     window.addEventListener("keydown", handleKeyDown);
 
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -32,24 +37,25 @@ export default function Modal({
   return createPortal(
     // black overlay
     <div
-      className="fixed inset-0 bg-black/30 z-60 flex items-center justify-center"
+      className="fixed inset-0 bg-black/30 z-60 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="card p-4 w-full max-w-md m-page"
+        className="card p-5 w-full max-w-md max-h-[90svh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between items-center shrink-0">
           <h2 className="text-subheading font-display">{title}</h2>
           <button
-            className="p-3 -m-3 rounded-lg text-muted hover:text-dark hover:bg-neutral-100 cursor-pointer"
+            type="button"
+            className="p-2 -mr-2 rounded-lg text-muted hover:text-dark hover:bg-neutral-100 cursor-pointer"
             onClick={onClose}
           >
             <LuX size={18} />
           </button>
         </div>
 
-        {children}
+        <div className="overflow-y-auto min-h-0">{children}</div>
       </div>
     </div>,
     document.body,
