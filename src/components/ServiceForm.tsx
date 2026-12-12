@@ -76,8 +76,7 @@ export default function ServiceForm({
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="e.g. CORTE (Haircut)"
-          className="input-field text-sm"
-          autoFocus
+          className="input-field text-base sm:text-sm"
         />
       </div>
 
@@ -94,7 +93,7 @@ export default function ServiceForm({
             value={price}
             onChange={(e) => setPrice(e.target.value)}
             placeholder="129"
-            className="input-field text-sm"
+            className="input-field text-base sm:text-sm"
           />
         </div>
 
@@ -113,7 +112,7 @@ export default function ServiceForm({
             value={duration}
             onChange={(e) => setDuration(e.target.value)}
             placeholder="45"
-            className="input-field text-sm"
+            className="input-field text-base sm:text-sm"
           />
         </div>
       </div>
