@@ -1,16 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { LuCheck } from "react-icons/lu";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
 import type { Service } from "../types/serviceType";
 import type { DateOverride, WeeklyHour } from "../types/scheduleType";
 import { useCalendar } from "../hooks/useCalendar";
 import { getMonthRange, toDateString } from "../utils/date";
 import {
-  addMinutesToTime,
   formatDuration,
   generateAvailableSlots,
-  timeToMinutes,
   type BusyRange,
 } from "../utils/time";
 import BookingServiceStep from "../components/BookingServiceStep";
@@ -29,6 +28,7 @@ const STEPS = [
 ] as const;
 
 export default function Book() {
+  const queryClient = useQueryClient();
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [services, setServices] = useState<Service[]>([]);
   const [loadingServices, setLoadingServices] = useState(true);
@@ -275,68 +275,39 @@ export default function Book() {
     setSubmitting(true);
     setSubmitError(null);
 
-    const endTime = addMinutesToTime(selectedTime, totalDuration);
-
-    // Re-check busy ranges right before inserting to prevent double-booking
-    const { data: latestBusy, error: busyErr } = await supabase.rpc(
-      "get_busy_ranges",
-      { target_date: selectedDate },
-    );
-
-    if (busyErr) {
-      setSubmitError("Could not verify slot availability. Please try again.");
-      setSubmitting(false);
-      return;
-    }
-
-    const startMin = timeToMinutes(selectedTime);
-    const endMin = timeToMinutes(endTime);
-    const hasConflict = (latestBusy ?? []).some(
-      (range: BusyRange) =>
-        startMin < timeToMinutes(range.end_time) &&
-        endMin > timeToMinutes(range.start_time),
-    );
-
-    if (hasConflict) {
-      setBusyRanges(latestBusy ?? []);
-      setSelectedTime(null);
-      setSubmitError(
-        "Sorry, that time slot was just booked. Please go back and pick another time.",
-      );
-      setSubmitting(false);
-      return;
-    }
-
-    const bookedServices = selectedServices.map((s) => ({
-      id: s.id,
-      name: s.name,
-      price: s.price,
-      duration: s.duration_minutes,
-    }));
-
-    const { error } = await supabase.from("bookings").insert({
-      booking_date: selectedDate,
-      start_time: selectedTime,
-      end_time: endTime,
-      services: bookedServices,
-      total_duration_minutes: totalDuration,
-      total_price: totalPrice,
-      client_name: details.client_name,
-      client_phone: details.client_phone,
-      client_email: details.client_email,
-      notes: details.notes,
-      status: "confirmed",
+    const { error } = await supabase.rpc("create_booking", {
+      p_booking_date: selectedDate,
+      p_start_time: selectedTime,
+      p_service_ids: selectedServices.map((s) => s.id),
+      p_client_name: details.client_name,
+      p_client_phone: details.client_phone,
+      p_client_email: details.client_email,
+      p_notes: details.notes,
     });
 
     setSubmitting(false);
 
     if (error) {
+      // Refresh busy ranges if the slot became unavailable
+      if (
+        error.message.includes("just booked") ||
+        error.message.includes("unavailable")
+      ) {
+        const { data: latestBusy } = await supabase.rpc("get_busy_ranges", {
+          target_date: selectedDate,
+        });
+        if (latestBusy) setBusyRanges(latestBusy);
+        setSelectedTime(null);
+      }
+
       setSubmitError(
-        "Something went wrong while saving your booking. Please try again.",
+        error.message ||
+          "Something went wrong while saving your booking. Please try again.",
       );
       return;
     }
 
+    queryClient.invalidateQueries({ queryKey: ["admin", "bookings"] });
     setConfirmedClientName(details.client_name);
     goToStep(4);
   };
