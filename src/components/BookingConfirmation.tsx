@@ -41,7 +41,7 @@ export default function BookingConfirmation({
       <div className="card p-4 text-sm text-muted space-y-1">
         <p className="font-medium text-dark">Need to reschedule or cancel?</p>
         <p>
-          Send us a message on{" "}
+          Send a message on{" "}
           <a
             href={MESSENGER_URL}
             target="_blank"
@@ -50,7 +50,7 @@ export default function BookingConfirmation({
           >
             Messenger
           </a>{" "}
-          so we can update your slot.
+          to update your slot.
         </p>
       </div>
 
