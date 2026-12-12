@@ -48,3 +48,16 @@
 @utility input-field {
   @apply w-full rounded-lg px-3.5 py-2.5 bg-white border border-black/15 shadow-2xs text-dark placeholder:text-muted/60 focus:outline-none focus:border-dark focus:ring-2 focus:ring-dark/10 transition;
 }
+
+@keyframes loading-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.animate-loading-bar {
+  animation: loading-bar 1.1s ease-in-out infinite;
+}

@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabase";
 import { queryClient } from "../lib/queryClient";
 import { FiSidebar } from "react-icons/fi";
 import { useState } from "react";
+import TopLoadingBar from "./TopLoadingBar";
 
 type AdminNavItem = {
   to: string;
@@ -36,6 +37,7 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-svh flex flex-col md:flex-row">
+      <TopLoadingBar />
       <aside
         onTransitionEnd={() => setIsAnimating(false)}
         className={`fixed inset-y-0 left-0 z-50 md:sticky md:top-0 md:h-svh flex flex-col w-60 border-r surface p-6 ${
