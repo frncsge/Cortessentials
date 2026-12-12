@@ -1,27 +1,60 @@
-import { LuClock3 } from "react-icons/lu";
-import { LuTrash2 } from "react-icons/lu";
+import { LuClock3, LuTrash2 } from "react-icons/lu";
 import StatusBadge from "./StatusBadge";
+import type { Service } from "../types/serviceType";
 
-export default function AdminServiceCard() {
+type AdminServiceCardProps = {
+  service: Service;
+  onEdit: (service: Service) => void;
+  onToggleActive: (service: Service) => void;
+  onDelete: (service: Service) => void;
+};
+
+export default function AdminServiceCard({
+  service,
+  onEdit,
+  onToggleActive,
+  onDelete,
+}: AdminServiceCardProps) {
   return (
     <div className="card p-4 flex flex-col lg:flex-row justify-between gap-4">
-      <div className="space-y-1">
+      <div className={`space-y-1 ${service.is_active ? "" : "opacity-65"}`}>
         <div className="flex items-center gap-2">
-          <h2 className="text-subheading font-medium">CORTE (Haircut)</h2>
-          <StatusBadge status="active" />
+          <h2 className="text-subheading font-medium">{service.name}</h2>
+          <StatusBadge status={service.is_active ? "active" : "hidden"} />
         </div>
         <span className="flex items-center gap-1 text-muted text-sm">
-          <LuClock3 size={15} /> 45 min
+          <LuClock3 size={15} /> {service.duration_minutes} min
         </span>
       </div>
-      <div className="flex lg:flex-col items-center lg:items-end justify-between gap-3">
-        <span className="text-subheading">₱129</span>
+
+      <div className="flex lg:flex-col items-center lg:items-end justify-between gap-3 shrink-0">
+        <span
+          className={`text-subheading font-medium ${service.is_active ? "" : "opacity-65"}`}
+        >
+          ₱{service.price}
+        </span>
         <div className="flex items-center gap-2">
-          <button className="btn-outline text-xs hover:bg-neutral-100! hover:text-dark!">
-            Hide
+          <button
+            type="button"
+            onClick={() => onToggleActive(service)}
+            className="btn-outline text-xs hover:bg-neutral-100! hover:text-dark!"
+          >
+            {service.is_active ? "Hide" : "Activate"}
           </button>
-          <button className="btn-outline text-xs">Edit</button>
-          <button className="btn-outline text-xs hover:bg-red-50! text-red-600! border-red-200!">
+          <button
+            type="button"
+            onClick={() => onEdit(service)}
+            className="btn-outline text-xs"
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(service)}
+            aria-label={`Delete ${service.name}`}
+            title="Delete"
+            className="btn-outline text-xs hover:bg-red-50! text-red-600! border-red-200!"
+          >
             <LuTrash2 size={16} />
           </button>
         </div>

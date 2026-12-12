@@ -11,7 +11,6 @@ export type Service = {
 
 export type ServicePayload = {
   name: string;
-  description: string | null;
   duration_minutes: number;
   price: number;
   is_active: boolean;

@@ -35,7 +35,10 @@ export default function Modal({
       className="fixed inset-0 bg-black/30 z-60 flex items-center justify-center"
       onClick={onClose}
     >
-      <div className="card p-4 w-full max-w-md m-page">
+      <div
+        className="card p-4 w-full max-w-md m-page"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex justify-between items-center">
           <h2 className="text-subheading font-display">{title}</h2>
           <button
