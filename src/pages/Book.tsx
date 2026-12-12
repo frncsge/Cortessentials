@@ -350,7 +350,11 @@ export default function Book() {
   };
 
   return (
-    <div className="min-h-svh bg-neutral-50 pb-28 lg:pb-12">
+    <div
+      className={`min-h-svh bg-neutral-50 ${
+        step === 2 ? "pb-28 lg:pb-12" : "pb-12"
+      }`}
+    >
       {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b surface">
         <div className="max-w-7xl mx-auto px-page h-16 flex items-center">
